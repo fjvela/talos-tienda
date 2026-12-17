@@ -1,0 +1,5 @@
+# Lo que comparten los workers.
+# Todavía nada: este documento no cambia nada, y está porque `gen config`
+# no acepta un parche sin documentos.
+version: v1alpha1
+machine: {}

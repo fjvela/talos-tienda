@@ -1,0 +1,15 @@
+apiVersion: v1alpha1
+kind: HostnameConfig
+auto:
+  # auto y hostname no pueden convivir
+  $patch: delete
+hostname: cp-3
+---
+apiVersion: v1alpha1
+kind: LinkConfig
+name: enp1s0
+addresses:
+  - address: 192.168.10.13/24
+routes:
+  # sin destination: la ruta por defecto
+  - gateway: 192.168.10.1
