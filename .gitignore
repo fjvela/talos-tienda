@@ -1,0 +1,6 @@
+# Generado por generar.sh, con los secretos en claro dentro.
+cluster/
+# Los secretos en claro, si alguien los deja a mano.
+secrets.yaml
+talosconfig
+kubeconfig
