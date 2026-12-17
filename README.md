@@ -41,6 +41,3 @@ secretos en claro.
 - **`generar.sh` lleva `--install-disk /dev/vda` hasta *Arranque e instalación*.** El guion impreso en *Parches y
   documentos* no lo lleva, y sin él `gen config` instala en `/dev/sda`, que en una máquina virtual con discos VirtIO no
   existe. En *Arranque e instalación* sale, porque el disco se elige por número de serie en el parche de cada máquina.
-- **Los parches que el libro todavía no ha escrito llevan un documento que no cambia nada.** `gen config` no acepta un
-  parche vacío, y `comun.yaml`, `controlplane.yaml` y `worker.yaml` existen desde el primer día porque `generar.sh` los
-  nombra.
