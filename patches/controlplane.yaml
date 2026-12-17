@@ -17,3 +17,19 @@ taints:
 labels:
   node.kubernetes.io/exclude-from-external-load-balancers:
     $patch: delete
+---
+# La VIP del control plane: la tiene uno de los tres en cada momento, y
+# salta a otro cuando ese deja de responder. Es para Kubernetes: los
+# endpoints de talosctl siguen siendo las tres direcciones reales.
+apiVersion: v1alpha1
+kind: Layer2VIPConfig
+name: 192.168.10.10
+link: enp1s0
+---
+# Por qué red hablan los etcd entre sí, desde el primer día aunque solo
+# haya una: el día que haya dos, nadie se acordará.
+version: v1alpha1
+cluster:
+  etcd:
+    advertisedSubnets:
+      - 192.168.10.0/24
