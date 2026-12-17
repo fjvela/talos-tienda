@@ -1,5 +1,8 @@
 # Lo que comparten todas las máquinas.
-# Todavía nada: este documento no cambia nada, y está porque `gen config`
-# no acepta un parche sin documentos.
-version: v1alpha1
-machine: {}
+# Los watches de inotify: sin ellos, lo que vigila ficheros falla con un
+# `no space left on device` que no tiene nada que ver con el disco.
+apiVersion: v1alpha1
+kind: SysctlConfig
+params:
+  fs.inotify.max_user_watches: "524288"
+  fs.inotify.max_user_instances: "8192"
