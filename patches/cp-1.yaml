@@ -1,3 +1,11 @@
+# El disco del sistema, por número de serie: /dev/vda es "el primero que
+# apareció", y en una máquina con dos discos puede ser el de datos.
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: disk.serial == "cp-1-sys"
+---
 apiVersion: v1alpha1
 kind: HostnameConfig
 auto:

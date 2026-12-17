@@ -38,6 +38,6 @@ secretos en claro.
 
 ## Lo que se aparta del libro
 
-- **`generar.sh` lleva `--install-disk /dev/vda` hasta *Arranque e instalación*.** El guion impreso en *Parches y
+- **`generar.sh` llevó `--install-disk /dev/vda` hasta *Arranque e instalación*.** El guion impreso en *Parches y
   documentos* no lo lleva, y sin él `gen config` instala en `/dev/sda`, que en una máquina virtual con discos VirtIO no
-  existe. En *Arranque e instalación* sale, porque el disco se elige por número de serie en el parche de cada máquina.
+  existe. Desde *Arranque e instalación*, el disco se elige por número de serie en el parche de cada máquina.
