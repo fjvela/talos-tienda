@@ -44,3 +44,28 @@ secretos en claro.
 - **Las direcciones físicas de `cp-2` y `cp-3` no salen en el libro.** *La red del nodo* imprime el alias de `cp-1`,
   con `52:54:00:a1:b2:c3`, y dice que los de las otras dos solo cambian en la dirección física y en la IP. Aquí son
   `52:54:00:a1:b2:c4` y `52:54:00:a1:b2:c5`: en tus máquinas, las que diga `talosctl get links`.
+- **Cilium es la 1.21.0-pre.5.** *CNI y kube-proxy* fija la 1.21.0, la primera serie que admite Kubernetes 1.37, y
+  esa versión aún no se ha publicado: `helm template` no la encuentra. `manifiestos/cilium.yaml` sale de la última
+  pre-release de la serie, y se regenera con la 1.21.0 en cuanto salga.
+- **`manifiestos/cilium.yaml` no lleva claves privadas.** El `helm template` del libro genera en tu máquina la CA de
+  Cilium y el certificado del servidor de Hubble, con sus claves, y los escribe en el manifiesto, que aquí es público.
+  Con `--set hubble.tls.auto.method=cronJob` los genera dentro del clúster un Job de `certgen`, y el fichero sale igual
+  cada vez que se regenera:
+
+  ```sh
+  helm template cilium cilium/cilium --version 1.21.0-pre.5 \
+    --namespace kube-system \
+    --set ipam.mode=kubernetes \
+    --set kubeProxyReplacement=true \
+    --set k8sServiceHost=localhost \
+    --set k8sServicePort=7445 \
+    --set securityContext.capabilities.ciliumAgent=\
+  "{CHOWN,KILL,NET_ADMIN,NET_RAW,IPC_LOCK,SYS_ADMIN,\
+  SYS_RESOURCE,DAC_OVERRIDE,FOWNER,SETGID,SETUID}" \
+    --set securityContext.capabilities.cleanCiliumState=\
+  "{NET_ADMIN,SYS_ADMIN,SYS_RESOURCE}" \
+    --set cgroup.autoMount.enabled=false \
+    --set cgroup.hostRoot=/sys/fs/cgroup \
+    --set hubble.tls.auto.method=cronJob \
+    > manifiestos/cilium.yaml
+  ```
