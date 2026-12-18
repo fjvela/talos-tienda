@@ -88,3 +88,7 @@ de Longhorn, con los comandos para instalarlo en la cabecera.
   como `schematic.yaml`; aquí vive donde lo deja el Apéndice B, y se sube con
   `curl -X POST --data-binary @schematics/base.yaml https://factory.talos.dev/schematics`. Los comentarios del
   fichero no cambian el identificador.
+- **El servidor de hora es `ntp.tienda.local`.** *Certificados, secretos y tiempo* pide un servidor de hora dentro de
+  la red, en `TimeSyncConfig`, y no imprime el documento. Aquí está en `patches/comun.yaml`, como dice el Apéndice B,
+  con el nombre que el capítulo usa en `talosctl time --check`. Si tu red no lo resuelve, pon la dirección de tu
+  servidor.
