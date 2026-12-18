@@ -42,6 +42,13 @@ secretos en claro.
 *Almacenamiento para la tienda* (`kubectl apply -k k8s/local-path`), y `k8s/longhorn/values.yaml`, los valores de Helm
 de Longhorn, con los comandos para instalarlo en la cabecera.
 
+`k8s/etcd-snapshot.yaml` es el snapshot de `etcd` de cada noche de *Copias de seguridad y recuperación*: el PVC
+`copias-etcd` en Longhorn y el CronJob `etcd-snapshot` en `plataforma`, ya pasados por `talosctl inject serviceaccount
+--roles os:etcd:backup`. Funciona con lo que esa etiqueta pone en `patches/controlplane.yaml`: el documento
+`KubeTalosAPIAccessConfig` y la subred de Pods en la regla `apid` del cortafuegos. Sin esa subred, el CronJob
+falla solo algunas veces: cuando el Service `talos` lo lleva al `apid` de su propio nodo, la conexión sale con la IP
+del Pod y el cortafuegos la descarta; hacia los otros dos nodos, Cilium la enmascara con la IP del nodo y pasa.
+
 ## Lo que se aparta del libro
 
 - **`generar.sh` llevó `--install-disk /dev/vda` hasta *Arranque e instalación*.** El guion impreso en *Parches y
