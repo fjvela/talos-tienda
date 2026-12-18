@@ -44,6 +44,18 @@ cluster:
     advertisedSubnets:
       - 192.168.10.0/24
 ---
+# etcd en el disco de datos, con su propia partición: espera al disco en
+# cada escritura y no nota los picos de la tienda. Solo hace efecto al
+# instalar.
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: ETCD
+provisioning:
+  diskSelector:
+    match: '!system_disk'
+  minSize: 10GiB
+  maxSize: 10GiB
+---
 # El cortafuegos de entrada: todo cerrado salvo lo que nombra una regla.
 # Sale de la tabla de puertos de "Las piezas de Talos". Se aplica con
 # --mode try, a una máquina cada vez.

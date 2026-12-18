@@ -6,3 +6,24 @@ kind: SysctlConfig
 params:
   fs.inotify.max_user_watches: "524288"
   fs.inotify.max_user_instances: "8192"
+---
+# EPHEMERAL no ocupa todo el disco del sistema: quedan unos gigas libres
+# para lo que venga. Solo hace efecto al instalar.
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: EPHEMERAL
+provisioning:
+  maxSize: 15GiB
+---
+# El disco de datos para la tienda: Talos crea la partición u-datos, la
+# formatea y la monta en /var/mnt/datos. Se aplica en caliente.
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: datos
+provisioning:
+  diskSelector:
+    match: '!system_disk'
+  minSize: 20GiB
+  grow: true
+filesystem:
+  type: xfs
