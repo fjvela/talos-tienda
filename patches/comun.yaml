@@ -28,6 +28,66 @@ provisioning:
 filesystem:
   type: xfs
 ---
+# Solo arranca lo que lleva firma, o lo que se ha dicho a sabiendas que no
+# la lleva. Las reglas se miran en orden y manda la primera que encaja; la
+# última deniega todo lo demás. Sale de la lista de lo que corre,
+#   kubectl get pods -A -o jsonpath=... | sort -u
+# y de la de lo que ha descargado cada máquina, talosctl image ls. Lo que
+# ya está descargado no se vuelve a comprobar. Se aplica con --mode try.
+apiVersion: v1alpha1
+kind: ImageVerificationConfig
+rules:
+  # Kubernetes firma con dos cuentas: krel-trust (CoreDNS, etcd, pause) y
+  # krel-staging (kube-apiserver, kube-controller-manager,
+  # kube-scheduler).
+  - image: registry.k8s.io/*
+    keyless:
+      issuer: https://accounts.google.com
+      subjectRegex: "^krel-(trust|staging)@k8s-releng-prod\\.iam\\.\
+        gserviceaccount\\.com$"
+  # Talos: el kubelet, talosctl.
+  - image: ghcr.io/siderolabs/*
+    keyless:
+      issuer: https://accounts.google.com
+      subjectRegex: "(@siderolabs\\.com$|^releasemgr-svc@\
+        talos-production\\.iam\\.gserviceaccount\\.com$)"
+  # El instalador de Image Factory: sin esta regla, upgrade no lo baja.
+  - image: factory.talos.dev/*
+    keyless:
+      issuer: https://accounts.google.com
+      subject: "image-factory-signing@\
+        talos-production.iam.gserviceaccount.com"
+  # Cilium firma desde GitHub Actions, salvo certgen, que no firma.
+  - image: quay.io/cilium/certgen*
+    skip: true
+  - image: quay.io/cilium/*
+    keyless:
+      issuer: https://token.actions.githubusercontent.com
+      subjectRegex: ^https://github\.com/cilium/
+  # Sin firma: Longhorn (solo firma alguna imagen de CSI), PostgreSQL y
+  # Redis, Fluent Bit, el Local Path Provisioner y las de la tienda.
+  # PostgreSQL y Redis van por su nombre: docker.io/library/* dejaría
+  # pasar cualquier imagen oficial de Docker Hub.
+  - image: docker.io/longhornio/*
+    skip: true
+  - image: docker.io/library/postgres
+    skip: true
+  - image: docker.io/library/redis
+    skip: true
+  # busybox no sale en kubectl get pods: es la del Pod de local-path que
+  # crea y borra cada volumen, y dura segundos. Sí sale en
+  # talosctl image ls.
+  - image: docker.io/library/busybox
+    skip: true
+  - image: docker.io/fluent/*
+    skip: true
+  - image: docker.io/rancher/*
+    skip: true
+  - image: registro.tienda.local/*
+    skip: true
+  - image: "*"
+    deny: true
+---
 # La hora, de un servidor de dentro de la red. Todos los certificados se
 # comparan con el reloj, y un servidor de fuera funciona hasta que cambia
 # la red que lleva hasta él.
