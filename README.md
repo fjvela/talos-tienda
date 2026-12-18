@@ -41,3 +41,6 @@ secretos en claro.
 - **`generar.sh` llevó `--install-disk /dev/vda` hasta *Arranque e instalación*.** El guion impreso en *Parches y
   documentos* no lo lleva, y sin él `gen config` instala en `/dev/sda`, que en una máquina virtual con discos VirtIO no
   existe. Desde *Arranque e instalación*, el disco se elige por número de serie en el parche de cada máquina.
+- **Las direcciones físicas de `cp-2` y `cp-3` no salen en el libro.** *La red del nodo* imprime el alias de `cp-1`,
+  con `52:54:00:a1:b2:c3`, y dice que los de las otras dos solo cambian en la dirección física y en la IP. Aquí son
+  `52:54:00:a1:b2:c4` y `52:54:00:a1:b2:c5`: en tus máquinas, las que diga `talosctl get links`.

@@ -13,9 +13,17 @@ auto:
   $patch: delete
 hostname: cp-2
 ---
+# La interfaz se nombra por lo que es, su dirección física, y no por
+# dónde está en el bus: el resto del config dice gestion.
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: gestion
+selector:
+  match: mac(link.permanent_addr) == "52:54:00:a1:b2:c4"
+---
 apiVersion: v1alpha1
 kind: LinkConfig
-name: enp1s0
+name: gestion
 addresses:
   - address: 192.168.10.12/24
 routes:

@@ -5,3 +5,50 @@ config:
   maxPods: 150
   serverTLSBootstrap: true
 defaultRuntimeSeccompProfileEnabled: true
+---
+# El cortafuegos de los workers: el del control plane sin etcd ni trustd,
+# y apid solo desde la red del clúster, porque a un worker se llega a
+# través de un control plane.
+apiVersion: v1alpha1
+kind: NetworkDefaultActionConfig
+ingress: block
+---
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: apid
+portSelector:
+  ports:
+    - 50000
+  protocol: tcp
+ingress:
+  - subnet: 192.168.10.0/24
+---
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: kube-apiserver
+portSelector:
+  ports:
+    - 6443
+  protocol: tcp
+ingress:
+  - subnet: 0.0.0.0/0
+---
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: kubelet
+portSelector:
+  ports:
+    - 10250
+  protocol: tcp
+ingress:
+  - subnet: 192.168.10.0/24
+---
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: vxlan
+portSelector:
+  ports:
+    - 4789
+  protocol: udp
+ingress:
+  - subnet: 192.168.10.0/24
