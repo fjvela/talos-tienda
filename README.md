@@ -95,6 +95,20 @@ del Pod y el cortafuegos la descarta; hacia los otros dos nodos, Cilium la enmas
   como `schematic.yaml`; aquí vive donde lo deja el Apéndice B, y se sube con
   `curl -X POST --data-binary @schematics/base.yaml https://factory.talos.dev/schematics`. Los comentarios del
   fichero no cambian el identificador.
+- **La lista de firmas es la de todo lo que corre.** *Seguridad de la máquina* imprime cuatro reglas, y con ellas no
+  arranca casi nada de este clúster. `ImageVerificationConfig`, en `patches/comun.yaml`, lleva una regla por cada
+  origen de la lista de `kubectl get pods -A`, con las identidades medidas al comprobar cada imagen:
+  - `registry.k8s.io` firma con dos cuentas. `krel-trust`, la del libro, firma CoreDNS, `etcd` y `pause`, y
+    `kube-apiserver`, `kube-controller-manager` y `kube-scheduler` van firmadas por `krel-staging`.
+  - El instalador de Image Factory (`factory.talos.dev`) va firmado por
+    `image-factory-signing@talos-production.iam.gserviceaccount.com`. Talos comprueba también lo que baja él, y sin
+    esa regla `talosctl upgrade` no puede bajar el instalador.
+  - Cilium firma desde GitHub Actions (`https://github.com/cilium/…`), salvo `certgen`.
+  - Longhorn solo firma alguna imagen de CSI, y PostgreSQL, Redis, Fluent Bit y el Local Path Provisioner no firman:
+    van con `skip: true`. PostgreSQL y Redis, por su nombre: `docker.io/library/*` dejaría pasar cualquier imagen
+    oficial de Docker Hub.
+  - `busybox` no sale en `kubectl get pods -A`: la descarga el Pod con el que local-path crea y borra cada volumen,
+    que dura segundos. La lista completa de lo que ha bajado cada máquina es `talosctl image ls`.
 - **El servidor de hora es `ntp.tienda.local`.** *Certificados, secretos y tiempo* pide un servidor de hora dentro de
   la red, en `TimeSyncConfig`, y no imprime el documento. Aquí está en `patches/comun.yaml`, como dice el Apéndice B,
   con el nombre que el capítulo usa en `talosctl time --check`. Si tu red no lo resuelve, pon la dirección de tu

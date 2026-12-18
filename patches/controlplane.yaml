@@ -56,12 +56,14 @@ provisioning:
   minSize: 10GiB
   maxSize: 10GiB
 ---
-# Quién puede pedir un certificado de Talos desde un Pod: el CronJob de
-# copias, en plataforma, y solo para sacar snapshots de etcd.
+# Quién puede pedir un certificado de Talos desde un Pod, y con qué rol
+# como máximo: el CronJob de copias, y lo que solo lea, en plataforma.
+# os:admin no está, y no debe estar.
 apiVersion: v1alpha1
 kind: KubeTalosAPIAccessConfig
 allowedRoles:
   - os:etcd:backup
+  - os:reader
 allowedKubernetesNamespaces:
   - plataforma
 ---
