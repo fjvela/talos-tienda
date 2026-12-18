@@ -56,6 +56,15 @@ provisioning:
   minSize: 10GiB
   maxSize: 10GiB
 ---
+# Quién puede pedir un certificado de Talos desde un Pod: el CronJob de
+# copias, en plataforma, y solo para sacar snapshots de etcd.
+apiVersion: v1alpha1
+kind: KubeTalosAPIAccessConfig
+allowedRoles:
+  - os:etcd:backup
+allowedKubernetesNamespaces:
+  - plataforma
+---
 # El cortafuegos de entrada: todo cerrado salvo lo que nombra una regla.
 # Sale de la tabla de puertos de "Las piezas de Talos". Se aplica con
 # --mode try, a una máquina cada vez.
@@ -74,6 +83,8 @@ ingress:
   - subnet: 192.168.10.0/24
   # la red del portátil
   - subnet: 192.168.1.0/24
+  # la de los Pods: el CronJob de copias habla con apid desde ella
+  - subnet: 10.244.0.0/16
 ---
 apiVersion: v1alpha1
 kind: NetworkRuleConfig

@@ -1,0 +1,85 @@
+# El snapshot de etcd, cada noche: el PVC donde se deja, y el CronJob que
+# lo saca con el certificado que Talos emite a su ServiceAccount (rol
+# os:etcd:backup). Es la salida de
+#
+#   talosctl inject serviceaccount --roles os:etcd:backup \
+#     -f etcd-snapshot.yaml
+#
+# sobre el PVC y el CronJob de "Copias de seguridad y recuperación": el
+# volumen talos-secrets y el objeto ServiceAccount de talos.dev son lo que
+# añade. Necesita KubeTalosAPIAccessConfig y la subred de Pods en la regla
+# apid de patches/controlplane.yaml, Longhorn y el Namespace plataforma.
+#
+#   kubectl apply -f k8s/etcd-snapshot.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+    name: copias-etcd
+    namespace: plataforma
+spec:
+    accessModes:
+        - ReadWriteOnce
+    resources:
+        requests:
+            storage: 10Gi
+    storageClassName: longhorn
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: etcd-snapshot
+  namespace: plataforma
+spec:
+  jobTemplate:
+    metadata: {}
+    spec:
+      template:
+        metadata: {}
+        spec:
+          containers:
+          - args:
+            - -n
+            - $(NODE_IP)
+            - etcd
+            - snapshot
+            - /copias/etcd.db
+            command:
+            - /talosctl
+            env:
+            - name: NODE_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.hostIP
+            image: ghcr.io/siderolabs/talosctl:v1.14.1
+            name: snapshot
+            resources: {}
+            volumeMounts:
+            - mountPath: /copias
+              name: copias
+            - mountPath: /var/run/secrets/talos.dev
+              name: talos-secrets
+          nodeSelector:
+            node-role.kubernetes.io/control-plane: ""
+          restartPolicy: OnFailure
+          tolerations:
+          - effect: NoSchedule
+            key: node-role.kubernetes.io/control-plane
+            operator: Exists
+          volumes:
+          - name: copias
+            persistentVolumeClaim:
+              claimName: copias-etcd
+          - name: talos-secrets
+            secret:
+              secretName: etcd-snapshot-talos-secrets
+  schedule: 0 3 * * *
+status: {}
+---
+apiVersion: talos.dev/v1alpha1
+kind: ServiceAccount
+metadata:
+    name: etcd-snapshot-talos-secrets
+    namespace: plataforma
+spec:
+    roles:
+        - os:etcd:backup
