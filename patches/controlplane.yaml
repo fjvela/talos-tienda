@@ -18,6 +18,16 @@ labels:
   node.kubernetes.io/exclude-from-external-load-balancers:
     $patch: delete
 ---
+# sin Flannel: Cilium entra desde manifiestos/cilium.yaml
+apiVersion: v1alpha1
+kind: KubeFlannelCNIConfig
+$patch: delete
+---
+# Sin kube-proxy: Cilium hace su trabajo en eBPF.
+apiVersion: v1alpha1
+kind: KubeProxyConfig
+enabled: false
+---
 # La VIP del control plane: la tiene uno de los tres en cada momento, y
 # salta a otro cuando ese deja de responder. Es para Kubernetes: los
 # endpoints de talosctl siguen siendo las tres direcciones reales.
@@ -93,13 +103,24 @@ portSelector:
 ingress:
   - subnet: 192.168.10.0/24
 ---
-# El VXLAN de Flannel: sin ella, los Pods de un nodo no ven a los de otro.
+# El VXLAN de Cilium: sin ella, los Pods de un nodo no ven a los de otro.
 apiVersion: v1alpha1
 kind: NetworkRuleConfig
-name: vxlan
+name: cilium-vxlan
 portSelector:
   ports:
-    - 4789
+    - 8472
   protocol: udp
+ingress:
+  - subnet: 192.168.10.0/24
+---
+# Las comprobaciones de salud entre los agentes de Cilium.
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: cilium-health
+portSelector:
+  ports:
+    - 4240
+  protocol: tcp
 ingress:
   - subnet: 192.168.10.0/24
