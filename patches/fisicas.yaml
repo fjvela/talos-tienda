@@ -1,0 +1,34 @@
+# Lo que comparten las máquinas físicas, cuando lleguen: dos puertos de red
+# y una segunda red, la de almacenamiento (192.168.20.0/24). generar.sh lo
+# añadirá solo a ellas: no todo worker tiene dos puertos. Sin direcciones:
+# la dirección y la ruta de cada máquina van en su propio parche, con el
+# mismo kind y el mismo name.
+#
+# El kubelet registra el Node con la dirección de la red de gestión, y no
+# con la de almacenamiento.
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+nodeIP:
+  validSubnets:
+    - 192.168.10.0/24
+---
+# Los dos puertos en un bond, que tiene que cuadrar con el conmutador.
+apiVersion: v1alpha1
+kind: BondConfig
+name: bond0
+links:
+  - enp2s0f0
+  - enp2s0f1
+bondMode: 802.3ad
+lacpRate: fast
+xmitHashPolicy: layer3+4
+miimon: 100
+updelay: 200
+downdelay: 200
+---
+# La red de almacenamiento, en la VLAN 20 sobre el mismo bond.
+apiVersion: v1alpha1
+kind: VLANConfig
+name: bond0.20
+parent: bond0
+vlanID: 20
