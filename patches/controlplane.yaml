@@ -36,6 +36,14 @@ kind: Layer2VIPConfig
 name: 192.168.10.10
 link: gestion
 ---
+# El watchdog del hardware: Talos lo rearma mientras está vivo, y si se
+# cuelga, la máquina se reinicia sola a los cinco minutos. Solo donde hay
+# dispositivo: las tres VM llevan un i6300esb.
+apiVersion: v1alpha1
+kind: WatchdogTimerConfig
+device: /dev/watchdog0
+timeout: 5m
+---
 # Por qué red hablan los etcd entre sí, desde el primer día aunque solo
 # haya una: el día que haya dos, nadie se acordará.
 version: v1alpha1

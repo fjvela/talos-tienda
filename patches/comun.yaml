@@ -96,3 +96,21 @@ kind: TimeSyncConfig
 ntp:
   servers:
     - ntp.tienda.local
+---
+# Los logs fuera de la máquina, para que sobrevivan a ella: los de los
+# servicios de Talos, con la etiqueta del clúster en cada línea, y los del
+# kernel, que van aparte. Por TCP y sin TLS: el receptor está en la red de
+# las máquinas.
+version: v1alpha1
+machine:
+  logging:
+    destinations:
+      - endpoint: tcp://logs.tienda.local:5044/
+        format: json_lines
+        extraTags:
+          cluster: tienda
+---
+apiVersion: v1alpha1
+kind: KmsgLogConfig
+name: kernel-remoto
+url: tcp://logs.tienda.local:5044/
