@@ -36,6 +36,12 @@ rm secrets.yaml
 Con eso, `./generar.sh` deja en `cluster/` un fichero por máquina, validado. `cluster/` está en `.gitignore`: lleva los
 secretos en claro.
 
+## Lo que no es de Talos
+
+`k8s/` guarda lo que se instala sobre el clúster y no es de Talos: `k8s/local-path/`, el aprovisionador de discos de
+*Almacenamiento para la tienda* (`kubectl apply -k k8s/local-path`), y `k8s/longhorn/values.yaml`, los valores de Helm
+de Longhorn, con los comandos para instalarlo en la cabecera.
+
 ## Lo que se aparta del libro
 
 - **`generar.sh` llevó `--install-disk /dev/vda` hasta *Arranque e instalación*.** El guion impreso en *Parches y
@@ -75,3 +81,6 @@ secretos en claro.
 - **El volumen `datos` va sin cifrar, y KUBELET y CRI siguen dentro de EPHEMERAL.** El capítulo imprime la variante
   cifrada con `nodeID` como «el mínimo razonable» sin decir si el repositorio la lleva, y nombra la línea de `KUBELET`
   y `CRI` para las máquinas físicas sin imprimirla.
+- **Longhorn se instala con un fichero de valores.** *Almacenamiento para la tienda* pasa `defaultDataPath` con
+  `--set`; aquí está en `k8s/longhorn/values.yaml`, como dice el Apéndice B, y el `helm install` lleva
+  `-f k8s/longhorn/values.yaml`.
