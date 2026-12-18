@@ -84,3 +84,7 @@ de Longhorn, con los comandos para instalarlo en la cabecera.
 - **Longhorn se instala con un fichero de valores.** *Almacenamiento para la tienda* pasa `defaultDataPath` con
   `--set`; aquí está en `k8s/longhorn/values.yaml`, como dice el Apéndice B, y el `helm install` lleva
   `-f k8s/longhorn/values.yaml`.
+- **El schematic está en `schematics/base.yaml` desde el principio.** *Imágenes, extensiones e Image Factory* lo sube
+  como `schematic.yaml`; aquí vive donde lo deja el Apéndice B, y se sube con
+  `curl -X POST --data-binary @schematics/base.yaml https://factory.talos.dev/schematics`. Los comentarios del
+  fichero no cambian el identificador.

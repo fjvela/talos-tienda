@@ -16,6 +16,7 @@ for n in cp-1 cp-2 cp-3; do
     --with-secrets "$SECRETS" \
     --talos-version "$CONTRATO" \
     --kubernetes-version "$KUBERNETES" \
+    --install-image "factory.talos.dev/metal-installer/$SCHEMATIC:$TALOS" \
     --config-patch @patches/comun.yaml \
     --config-patch-control-plane @patches/controlplane.yaml \
     --config-patch-control-plane @patches/$n.yaml \

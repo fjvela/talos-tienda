@@ -1,0 +1,11 @@
+# La imagen de las tres máquinas virtuales: el agente del hipervisor y las
+# dos extensiones de Longhorn. Su identificador va en versiones.env:
+#
+#   curl -X POST --data-binary @schematics/base.yaml \
+#     https://factory.talos.dev/schematics
+customization:
+  systemExtensions:
+    officialExtensions:
+      - siderolabs/qemu-guest-agent
+      - siderolabs/iscsi-tools
+      - siderolabs/util-linux-tools
