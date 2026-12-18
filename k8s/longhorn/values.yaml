@@ -1,0 +1,15 @@
+# Los valores de Helm de Longhorn. La única línea que tiene que ver con
+# Talos: los datos en el volumen de usuario datos, y no en
+# /var/lib/longhorn, dentro de EPHEMERAL.
+#
+#   kubectl create namespace longhorn-system
+#   kubectl label namespace longhorn-system \
+#     pod-security.kubernetes.io/enforce=privileged
+#   helm repo add longhorn https://charts.longhorn.io
+#   helm install longhorn longhorn/longhorn \
+#     --namespace longhorn-system -f k8s/longhorn/values.yaml
+#
+# Necesita las extensiones iscsi-tools y util-linux-tools en la imagen de
+# cada máquina: sin ellas, longhorn-manager no encuentra iscsiadm.
+defaultSettings:
+  defaultDataPath: /var/mnt/datos/longhorn
