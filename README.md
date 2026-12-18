@@ -69,3 +69,9 @@ secretos en claro.
     --set hubble.tls.auto.method=cronJob \
     > manifiestos/cilium.yaml
   ```
+- **`VolumeConfig` de EPHEMERAL entra con *Discos y volúmenes*.** El capítulo dice que está en `patches/comun.yaml`
+  «desde el primer día», y ningún capítulo anterior lo pone. Aquí entra en ese capítulo, y como solo hace efecto al
+  instalar, las máquinas instaladas desde etiquetas anteriores siguen con EPHEMERAL ocupando todo el disco.
+- **El volumen `datos` va sin cifrar, y KUBELET y CRI siguen dentro de EPHEMERAL.** El capítulo imprime la variante
+  cifrada con `nodeID` como «el mínimo razonable» sin decir si el repositorio la lleva, y nombra la línea de `KUBELET`
+  y `CRI` para las máquinas físicas sin imprimirla.
