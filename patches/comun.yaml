@@ -27,3 +27,12 @@ provisioning:
   grow: true
 filesystem:
   type: xfs
+---
+# La hora, de un servidor de dentro de la red. Todos los certificados se
+# comparan con el reloj, y un servidor de fuera funciona hasta que cambia
+# la red que lleva hasta él.
+apiVersion: v1alpha1
+kind: TimeSyncConfig
+ntp:
+  servers:
+    - ntp.tienda.local
