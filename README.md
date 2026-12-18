@@ -113,3 +113,12 @@ del Pod y el cortafuegos la descarta; hacia los otros dos nodos, Cilium la enmas
   la red, en `TimeSyncConfig`, y no imprime el documento. Aquí está en `patches/comun.yaml`, como dice el Apéndice B,
   con el nombre que el capítulo usa en `talosctl time --check`. Si tu red no lo resuelve, pon la dirección de tu
   servidor.
+- **El receptor de logs es `logs.tienda.local:5044`.** *Ver lo que pasa en el nodo* manda los logs de los servicios y
+  los del kernel a ese nombre, en `patches/comun.yaml`. Si tu red no lo resuelve, pon la dirección de la máquina que
+  escucha. Cada máquina abre dos conexiones, una para los servicios y otra para el kernel, y el receptor tiene que
+  atender las dos a la vez: `socat -u TCP-LISTEN:5044,reuseaddr,fork STDOUT` sirve, y `nc -k -l 5044` solo muestra la
+  primera.
+- **El watchdog es el de las VM.** `WatchdogTimerConfig` va en `patches/controlplane.yaml` porque las tres VM de control
+  plane llevan un `i6300esb` (`virt-install --watchdog i6300esb`). En una máquina sin dispositivo
+  (sin `/sys/class/watchdog/`), Talos acepta el documento y deja un error en `talosctl logs controller-runtime` cada
+  vez que reintenta abrir `/dev/watchdog0`; quítalo de su parche.
