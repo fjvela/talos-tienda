@@ -1,0 +1,18 @@
+# Los valores de Helm del operador de NVIDIA, para node-1. El driver y las
+# herramientas del contenedor ya van en la imagen de la máquina, como
+# extensiones (schematics/metal-gpu.yaml): el operador no los instala, y
+# busca el driver donde la extensión lo deja.
+#
+#   helm repo add nvidia https://helm.ngc.nvidia.com/nvidia
+#   helm repo update
+#   kubectl create namespace gpu-operator
+#   kubectl label namespace gpu-operator \
+#     pod-security.kubernetes.io/enforce=privileged
+#   helm install gpu-operator nvidia/gpu-operator \
+#     --namespace gpu-operator -f k8s/gpu-operator/values.yaml
+driver:
+  enabled: false
+toolkit:
+  enabled: false
+hostPaths:
+  driverInstallDir: /usr/local

@@ -40,7 +40,8 @@ secretos en claro.
 
 `k8s/` guarda lo que se instala sobre el clúster y no es de Talos: `k8s/local-path/`, el aprovisionador de discos de
 *Almacenamiento para la tienda* (`kubectl apply -k k8s/local-path`), y `k8s/longhorn/values.yaml`, los valores de Helm
-de Longhorn, con los comandos para instalarlo en la cabecera.
+de Longhorn, con los comandos para instalarlo en la cabecera. `k8s/gpu-operator/values.yaml` son los del operador de
+NVIDIA de *Bare metal*, para `node-1`, con el driver y las herramientas apagados porque ya van en su imagen.
 
 `k8s/etcd-snapshot.yaml` es el snapshot de `etcd` de cada noche de *Copias de seguridad y recuperación*: el PVC
 `copias-etcd` en Longhorn y el CronJob `etcd-snapshot` en `plataforma`, ya pasados por `talosctl inject serviceaccount
@@ -119,6 +120,30 @@ del Pod y el cortafuegos la descarta; hacia los otros dos nodos, Cilium la enmas
   atender las dos a la vez: `socat -u TCP-LISTEN:5044,reuseaddr,fork STDOUT` sirve, y `nc -k -l 5044` solo muestra la
   primera.
 - **El watchdog es el de las VM.** `WatchdogTimerConfig` va en `patches/controlplane.yaml` porque las tres VM de control
-  plane llevan un `i6300esb` (`virt-install --watchdog i6300esb`). En una máquina sin dispositivo
+  plane llevan un `i6300esb` (`virt-install --watchdog i6300esb`), y en `patches/fisicas.yaml` por el de las placas. En una máquina sin dispositivo
   (sin `/sys/class/watchdog/`), Talos acepta el documento y deja un error en `talosctl logs controller-runtime` cada
   vez que reintenta abrir `/dev/watchdog0`; quítalo de su parche.
+- **Las tres físicas llevan Secure Boot y el TPM; las tres VM, no.** *Bare metal* instala `node-1` a `node-3` con la
+  imagen `metal-installer-secureboot` y cifra sus volúmenes `KUBELET` y `CRI` con la clave del TPM, y así está en
+  `generar.sh` y en `patches/fisicas.yaml`. *Seguridad de la máquina* hace lo mismo con las tres VM (STATE y EPHEMERAL
+  cifrados, la imagen de Secure Boot) y este repositorio no lo lleva: sus laboratorios corren en máquinas sin
+  Secure Boot ni TPM. En tus VM, si el hipervisor los da, añade el documento de STATE y el bloque `encryption` de
+  EPHEMERAL a `patches/comun.yaml`, y cambia `metal-installer` por `metal-installer-secureboot` en `generar.sh`.
+- **Los tamaños de `KUBELET` y `CRI` no salen en el libro.** *Discos y volúmenes* dice que las físicas los traen en
+  `patches/fisicas.yaml` «con la misma forma que el de `ETCD` y su propio `maxSize`», sin cifras. Aquí son 20 y 40 GiB,
+  en el disco del sistema, que en las físicas es un NVMe de 1 TB: el de datos es para el volumen `datos` de Longhorn.
+- **Los discos de `node-2` y `node-3` no salen en el libro.** *Bare metal* imprime el enlace estable de `node-1`
+  (`nvme-Samsung_SSD_980_PRO_1TB_S5GXNL0T`) y dice que las otras dos llevan «el disco de siempre». Aquí son `…_S5GXNL0R`
+  y `…_S5GXNL0W`: en tus máquinas, los que diga `talosctl get disks` en la columna de los enlaces.
+- **Los puertos de las físicas se nombran por su nombre.** El capítulo habla de un alias para no escribir `enp2s0f0` en
+  ningún sitio más y no lo imprime. Dos puertos por máquina con dirección física distinta en cada una piden un alias
+  por puerto y por máquina; `patches/fisicas.yaml` nombra `enp2s0f0` y `enp2s0f1`, los de las tres placas.
+- **Lo del arranque por red no está aquí.** El servidor DHCP con la URL de iPXE, el guion de iPXE de cada imagen y el
+  servidor de `config.tienda.local` que sirve `cluster/node-N.yaml` por su identificador son de la red, y el libro
+  los deja en el `dnsmasq` del router o en `matchbox`. La red mínima de META de cada física (`red-node-N.yaml`) se
+  escribe una vez con `talosctl meta write` y tampoco está: no se vuelve a aplicar. Se escribe con el talosconfig,
+  sobre la máquina ya instalada, y se aplica en caliente: en modo mantenimiento, `meta write … --insecure` responde
+  `PermissionDenied` en la versión de referencia. Un guion de iPXE propio empieza por `imgfree`; sin él, el kernel
+  arranca y el initramfs no llega.
+- **El operador de NVIDIA pasa sin firma.** `ImageVerificationConfig` deniega lo que no nombra, y *Bare metal* instala
+  el operador sin tocar la lista. `nvcr.io/nvidia/*` entra con `skip: true` en `patches/comun.yaml`.

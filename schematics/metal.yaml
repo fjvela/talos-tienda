@@ -1,0 +1,12 @@
+# La imagen de node-2 y node-3, las máquinas físicas: las dos extensiones
+# de Longhorn y el microcódigo de la CPU, sin el agente del hipervisor. Su
+# identificador va en versiones.env, SCHEMATIC_METAL:
+#
+#   curl -X POST --data-binary @schematics/metal.yaml \
+#     https://factory.talos.dev/schematics
+customization:
+  systemExtensions:
+    officialExtensions:
+      - siderolabs/iscsi-tools
+      - siderolabs/util-linux-tools
+      - siderolabs/intel-ucode
