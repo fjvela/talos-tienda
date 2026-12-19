@@ -1,0 +1,30 @@
+# El disco del sistema, por número de serie.
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: disk.serial == "planta-1-sys"
+---
+apiVersion: v1alpha1
+kind: HostnameConfig
+auto:
+  # auto y hostname no pueden convivir
+  $patch: delete
+hostname: planta-1
+---
+# La interfaz, por su dirección física.
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: gestion
+selector:
+  match: mac(link.permanent_addr) == "52:54:00:a1:b3:01"
+---
+# La dirección fija y el router de la planta, que no lleva a internet.
+apiVersion: v1alpha1
+kind: LinkConfig
+name: gestion
+addresses:
+  - address: 10.20.0.11/24
+routes:
+  # sin destination: la ruta por defecto
+  - gateway: 10.20.0.1

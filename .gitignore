@@ -4,3 +4,6 @@ cluster/
 secrets.yaml
 talosconfig
 kubeconfig
+
+# La lista que deja clusters/planta/copiar.sh: se regenera con cada versión.
+clusters/planta/imagenes.txt

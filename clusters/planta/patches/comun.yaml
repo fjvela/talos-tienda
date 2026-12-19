@@ -1,0 +1,96 @@
+# Lo que comparten las máquinas de la planta: cada cosa que el clúster
+# pide fuera, sustituida por algo de dentro o apagada, en el orden de la
+# lista de "Sin internet".
+#
+# Las imágenes, del registro de la planta, para todos los registros de
+# origen, y sin caer a internet si ahí no está: no hay adónde caer. El
+# espejo "*" quita el registro de origen del nombre (copiar.sh las copia
+# así).
+apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: "*"
+endpoints:
+  - url: https://registro.planta.local
+skipFallback: true
+---
+# El certificado del registro lo firma la CA de la planta, que las
+# máquinas no conocen: sin ella, no se fían de https://registro.planta.local.
+# Esta es de ejemplo: pon la tuya.
+apiVersion: v1alpha1
+kind: RegistryTLSConfig
+name: registro.planta.local
+ca: |
+    -----BEGIN CERTIFICATE-----
+    MIIBNzCB3gIJAJVqZmW6wEMaMAoGCCqGSM49BAMCMCQxIjAgBgNVBAMMGUNBIGRl
+    IGxhIHBsYW50YSAoZWplbXBsbykwHhcNMjYxMjE5MTEyMzM4WhcNMzYxMjE2MTEy
+    MzM4WjAkMSIwIAYDVQQDDBlDQSBkZSBsYSBwbGFudGEgKGVqZW1wbG8pMFkwEwYH
+    KoZIzj0CAQYIKoZIzj0DAQcDQgAEUmASGEJPqgfIobww7mSqnEQByAy41+JgXOgS
+    8sQPqtsnAbMUcxN08J+JPkYjEWd1bdg+TtPDNQx4DCYoh5+YTzAKBggqhkjOPQQD
+    AgNIADBFAiBafpbkkNKRQpgXhCSA/Slp+Ff+4k2iGkKrBuF68rWx4gIhAOuXCKtd
+    H0OmrSKUBSoCoDKZkYibKTW4NpnGoLj0MOik
+    -----END CERTIFICATE-----
+---
+# Sin servicio de descubrimiento: entre tres máquinas de la misma red no
+# hay KubeSpan, KubePrism conoce solo el endpoint, y los nombres de las
+# máquinas no resuelven.
+apiVersion: v1alpha1
+kind: DiscoveryServiceConfig
+name: default
+$patch: delete
+---
+# El DNS de la planta. Sin él, una máquina con dirección fija pregunta a
+# 1.1.1.1 y 8.8.8.8, y ningún nombre de la planta resuelve.
+apiVersion: v1alpha1
+kind: ResolverConfig
+nameservers:
+  - address: 10.20.0.2
+---
+# La hora, del servidor de la planta.
+apiVersion: v1alpha1
+kind: TimeSyncConfig
+ntp:
+  servers:
+    - ntp.planta.local
+---
+# Las firmas, sin servicio de identidad de fuera: la verificación sin
+# clave lo necesita, y sin él no arranca nada nuevo ni se instala ninguna
+# máquina (Talos también verifica la installer). Lo que se firma en la
+# planta lleva su clave pública (esta es de ejemplo: la tuya, la que firma
+# tu integración continua). Lo que aún no se firma con clave, con skip, a
+# sabiendas. Las reglas miran el nombre que pide el Pod, el de antes del
+# espejo. La última deniega lo demás.
+apiVersion: v1alpha1
+kind: ImageVerificationConfig
+rules:
+  # Las de la tienda, firmadas en la planta.
+  - image: registro.tienda.local/*
+    publicKey:
+      certificate: |
+        -----BEGIN PUBLIC KEY-----
+        MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEs1D4XyODUTTsmKHefiMLH8UK7Qdm
+        4PolNOs0hNpuaiyhrxOrVrMgX9nF5RImCrsXutpHdp0LcLmXjcccSfacdg==
+        -----END PUBLIC KEY-----
+  # Kubernetes, Talos y Cilium firman sin clave.
+  - image: registry.k8s.io/*
+    skip: true
+  - image: ghcr.io/siderolabs/*
+    skip: true
+  - image: quay.io/cilium/*
+    skip: true
+  # La installer, que la planta copia de Image Factory.
+  - image: registro.planta.local/talos/*
+    skip: true
+  # Sin firma, como en la sala: Longhorn, PostgreSQL, Redis y el Local
+  # Path Provisioner con su busybox.
+  - image: docker.io/longhornio/*
+    skip: true
+  - image: docker.io/library/postgres
+    skip: true
+  - image: docker.io/library/redis
+    skip: true
+  - image: docker.io/library/busybox
+    skip: true
+  - image: docker.io/rancher/*
+    skip: true
+  - image: "*"
+    deny: true
