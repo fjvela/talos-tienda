@@ -118,3 +118,10 @@ apiVersion: v1alpha1
 kind: KmsgLogConfig
 name: kernel-remoto
 url: tcp://logs.tienda.local:5044/
+---
+# KubeSpan: una malla de WireGuard entre todos los nodos, que Talos monta
+# y mantiene solo con las direcciones del servicio de descubrimiento. En
+# todos, porque cada pareja de nodos abre su túnel.
+apiVersion: v1alpha1
+kind: KubeSpanConfig
+enabled: true

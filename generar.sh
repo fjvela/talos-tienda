@@ -43,3 +43,15 @@ for n in node-1 node-2 node-3; do
     --output-types worker -o cluster/$n.yaml --force
   talosctl validate -c cluster/$n.yaml -m metal
 done
+# El worker de otro sitio, con la imagen de las VM.
+talosctl gen config tienda https://192.168.10.10:6443 \
+  --with-secrets "$SECRETS" \
+  --talos-version "$CONTRATO" \
+  --kubernetes-version "$KUBERNETES" \
+  --install-image "factory.talos.dev/metal-installer/$SCHEMATIC_BASE:$TALOS" \
+  --config-patch @patches/comun.yaml \
+  --config-patch-worker @patches/worker.yaml \
+  --config-patch-worker @patches/node-4.yaml \
+  --with-docs=false --with-examples=false \
+  --output-types worker -o cluster/node-4.yaml --force
+talosctl validate -c cluster/node-4.yaml -m metal
