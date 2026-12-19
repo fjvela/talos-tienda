@@ -147,3 +147,16 @@ del Pod y el cortafuegos la descarta; hacia los otros dos nodos, Cilium la enmas
   arranca y el initramfs no llega.
 - **El operador de NVIDIA pasa sin firma.** `ImageVerificationConfig` deniega lo que no nombra, y *Bare metal* instala
   el operador sin tocar la lista. `nvcr.io/nvidia/*` entra con `skip: true` en `patches/comun.yaml`.
+- **El parche de `node-4` no sale en el libro.** *Multisitio y KubeSpan* dice que `node-4` es una máquina virtual de
+  una nube con `worker.yaml`, y que necesita el 50000 abierto hacia el portátil. `patches/node-4.yaml` lleva su nombre,
+  el único disco de la nube (`/dev/vda`), la regla `apid-portatil` y ninguna dirección: la que le dé su red por DHCP.
+  Su imagen es la de las VM, `SCHEMATIC_BASE`, como dice el Apéndice B.
+- **La regla del 51820 se abre a todo internet.** El capítulo dice «desde donde toque»: `node-4` llega desde una
+  dirección pública que no se conoce de antemano. La regla `kubespan` va en `controlplane.yaml` y en `worker.yaml`.
+- **El certificado de servicio del `kubelet` de `node-4` hay que aprobarlo.** `worker.yaml` lleva
+  `serverTLSBootstrap: true` desde *Kubernetes dentro del config*, y *Multisitio y KubeSpan* no lo dice: hasta que
+  alguien aprueba su CSR `kubelet-serving` (`kubectl certificate approve`), `kubectl logs` de un Pod de `node-4`
+  falla con `remote error: tls: internal error`.
+- **La VIP sale como dirección de KubeSpan.** El control plane que tiene la VIP la anuncia entre sus direcciones, y los
+  demás nodos pueden abrir su túnel hacia `192.168.10.10:51820`. Cuando la VIP cambia de máquina, el túnel pasa a la
+  dirección propia de esa máquina y sigue arriba.

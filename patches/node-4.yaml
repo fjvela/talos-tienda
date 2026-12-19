@@ -1,0 +1,29 @@
+# node-4, el worker de otro sitio: una máquina virtual en una nube barata,
+# sin red con las demás, que llega al clúster por KubeSpan. Su dirección
+# es la que le dé su red, por DHCP.
+apiVersion: v1alpha1
+kind: HostnameConfig
+auto:
+  # auto y hostname no pueden convivir
+  $patch: delete
+hostname: node-4
+---
+# Un solo disco, el que la nube le conecta.
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: disk.dev_path == "/dev/vda"
+---
+# Su apid, abierto también hacia el portátil: el primer día, para el
+# apply-config, y después para llegar a ella cuando el túnel falle. El
+# resto del tiempo apid va por el túnel.
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: apid-portatil
+portSelector:
+  ports:
+    - 50000
+  protocol: tcp
+ingress:
+  - subnet: 192.168.1.0/24
