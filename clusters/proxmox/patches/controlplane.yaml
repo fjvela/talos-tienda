@@ -1,0 +1,13 @@
+# La VIP de los control plane de Proxmox: hay capa 2, como en la sala. La
+# interfaz se nombra por lo que es, la tarjeta virtio de la máquina
+# virtual, y no por el nombre que le dé la plataforma.
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: gestion
+selector:
+  match: link.driver == "virtio_net"
+---
+apiVersion: v1alpha1
+kind: Layer2VIPConfig
+name: 192.168.30.10
+link: gestion

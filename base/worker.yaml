@@ -1,0 +1,7 @@
+# Lo que comparten los workers de todos los clústeres.
+apiVersion: v1alpha1
+kind: KubeletConfig
+config:
+  maxPods: 150
+  serverTLSBootstrap: true
+defaultRuntimeSeccompProfileEnabled: true

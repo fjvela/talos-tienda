@@ -1,11 +1,3 @@
-# Lo que comparten los workers.
-apiVersion: v1alpha1
-kind: KubeletConfig
-config:
-  maxPods: 150
-  serverTLSBootstrap: true
-defaultRuntimeSeccompProfileEnabled: true
----
 # El cortafuegos de los workers: el del control plane sin etcd ni trustd,
 # y apid solo desde la red del clúster, porque a un worker se llega a
 # través de un control plane.
@@ -62,15 +54,3 @@ portSelector:
   protocol: tcp
 ingress:
   - subnet: 192.168.10.0/24
----
-# Los túneles de KubeSpan: WireGuard por UDP, desde donde toque, porque
-# node-4 llega por internet. La interfaz de KubeSpan pasa siempre.
-apiVersion: v1alpha1
-kind: NetworkRuleConfig
-name: kubespan
-portSelector:
-  ports:
-    - 51820
-  protocol: udp
-ingress:
-  - subnet: 0.0.0.0/0

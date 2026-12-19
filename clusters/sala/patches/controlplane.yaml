@@ -1,21 +1,6 @@
-# Lo que comparten los control plane.
-apiVersion: v1alpha1
-kind: KubeAPIServerConfig
-certExtraSANs:
-  - api.tienda.local
-extraArgs:
-  enable-aggregator-routing: "true"
----
-# sin Flannel: Cilium entra desde manifiestos/cilium.yaml
-apiVersion: v1alpha1
-kind: KubeFlannelCNIConfig
-$patch: delete
----
-# Sin kube-proxy: Cilium hace su trabajo en eBPF.
-apiVersion: v1alpha1
-kind: KubeProxyConfig
-enabled: false
----
+# Lo que comparten los control plane de la sala: la VIP de capa 2, el
+# watchdog de las VM, etcd en el disco de datos y el cortafuegos, que
+# nombra las redes de la sala.
 # La VIP del control plane: la tiene uno de los tres en cada momento, y
 # salta a otro cuando ese deja de responder. Es para Kubernetes: los
 # endpoints de talosctl siguen siendo las tres direcciones reales.
@@ -51,17 +36,6 @@ provisioning:
     match: '!system_disk'
   minSize: 10GiB
   maxSize: 10GiB
----
-# Quién puede pedir un certificado de Talos desde un Pod, y con qué rol
-# como máximo: el CronJob de copias, y lo que solo lea, en plataforma.
-# os:admin no está, y no debe estar.
-apiVersion: v1alpha1
-kind: KubeTalosAPIAccessConfig
-allowedRoles:
-  - os:etcd:backup
-  - os:reader
-allowedKubernetesNamespaces:
-  - plataforma
 ---
 # El cortafuegos de entrada: todo cerrado salvo lo que nombra una regla.
 # Sale de la tabla de puertos de "Las piezas de Talos". Se aplica con
@@ -145,15 +119,3 @@ portSelector:
   protocol: tcp
 ingress:
   - subnet: 192.168.10.0/24
----
-# Los túneles de KubeSpan: WireGuard por UDP, desde donde toque, porque
-# node-4 llega por internet. La interfaz de KubeSpan pasa siempre.
-apiVersion: v1alpha1
-kind: NetworkRuleConfig
-name: kubespan
-portSelector:
-  ports:
-    - 51820
-  protocol: udp
-ingress:
-  - subnet: 0.0.0.0/0

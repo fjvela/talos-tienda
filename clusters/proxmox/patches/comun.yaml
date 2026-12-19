@@ -1,0 +1,7 @@
+# Lo que comparten las máquinas de Proxmox: la hora, del servidor de la
+# sala, porque están en ella.
+apiVersion: v1alpha1
+kind: TimeSyncConfig
+ntp:
+  servers:
+    - ntp.tienda.local

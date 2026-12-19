@@ -1,0 +1,28 @@
+# Lo que comparten los control plane de todos los clústeres.
+apiVersion: v1alpha1
+kind: KubeAPIServerConfig
+certExtraSANs:
+  - api.tienda.local
+extraArgs:
+  enable-aggregator-routing: "true"
+---
+# sin Flannel: Cilium entra desde manifiestos/cilium.yaml
+apiVersion: v1alpha1
+kind: KubeFlannelCNIConfig
+$patch: delete
+---
+# Sin kube-proxy: Cilium hace su trabajo en eBPF.
+apiVersion: v1alpha1
+kind: KubeProxyConfig
+enabled: false
+---
+# Quién puede pedir un certificado de Talos desde un Pod, y con qué rol
+# como máximo: el CronJob de copias, y lo que solo lea, en plataforma.
+# os:admin no está, y no debe estar.
+apiVersion: v1alpha1
+kind: KubeTalosAPIAccessConfig
+allowedRoles:
+  - os:etcd:backup
+  - os:reader
+allowedKubernetesNamespaces:
+  - plataforma
