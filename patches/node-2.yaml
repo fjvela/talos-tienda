@@ -1,0 +1,39 @@
+# node-2, una de las tres máquinas físicas: su nombre, su disco y su
+# dirección. Lo que comparten las tres está en fisicas.yaml.
+apiVersion: v1alpha1
+kind: HostnameConfig
+auto:
+  # auto y hostname no pueden convivir
+  $patch: delete
+hostname: node-2
+---
+# El disco del sistema por su enlace estable: el número de serie que puso
+# el fabricante, como lo expone el kernel. No cambia aunque la
+# controladora enumere los discos en otro orden. wipe, porque una
+# máquina de segunda mano viene con lo que tuviera.
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: "\"/dev/disk/by-id/\
+      nvme-Samsung_SSD_980_PRO_1TB_S5GXNL0R\" \
+      in disk.symlinks"
+  wipe: true
+---
+# La dirección y la ruta, en el bond de fisicas.yaml: mismo kind y mismo
+# name, y Talos junta los dos documentos.
+apiVersion: v1alpha1
+kind: BondConfig
+name: bond0
+addresses:
+  - address: 192.168.10.22/24
+routes:
+  # sin destination: la ruta por defecto
+  - gateway: 192.168.10.1
+---
+# La de la red de almacenamiento, en la VLAN 20.
+apiVersion: v1alpha1
+kind: VLANConfig
+name: bond0.20
+addresses:
+  - address: 192.168.20.22/24

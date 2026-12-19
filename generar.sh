@@ -16,12 +16,30 @@ for n in cp-1 cp-2 cp-3; do
     --with-secrets "$SECRETS" \
     --talos-version "$CONTRATO" \
     --kubernetes-version "$KUBERNETES" \
-    --install-image "factory.talos.dev/metal-installer/$SCHEMATIC:$TALOS" \
+    --install-image "factory.talos.dev/metal-installer/$SCHEMATIC_BASE:$TALOS" \
     --config-patch @patches/comun.yaml \
     --config-patch-control-plane @patches/controlplane.yaml \
     --config-patch-control-plane @patches/$n.yaml \
     --config-patch-control-plane @"$CILIUM" \
     --with-docs=false --with-examples=false \
     --output-types controlplane -o cluster/$n.yaml --force
+  talosctl validate -c cluster/$n.yaml -m metal
+done
+# Las físicas: workers con Secure Boot, la imagen metal, y la de la GPU
+# en node-1.
+for n in node-1 node-2 node-3; do
+  s=$SCHEMATIC_METAL
+  [ "$n" = node-1 ] && s=$SCHEMATIC_METAL_GPU
+  talosctl gen config tienda https://192.168.10.10:6443 \
+    --with-secrets "$SECRETS" \
+    --talos-version "$CONTRATO" \
+    --kubernetes-version "$KUBERNETES" \
+    --install-image "factory.talos.dev/metal-installer-secureboot/$s:$TALOS" \
+    --config-patch @patches/comun.yaml \
+    --config-patch-worker @patches/worker.yaml \
+    --config-patch-worker @patches/fisicas.yaml \
+    --config-patch-worker @patches/$n.yaml \
+    --with-docs=false --with-examples=false \
+    --output-types worker -o cluster/$n.yaml --force
   talosctl validate -c cluster/$n.yaml -m metal
 done

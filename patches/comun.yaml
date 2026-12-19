@@ -65,7 +65,8 @@ rules:
       issuer: https://token.actions.githubusercontent.com
       subjectRegex: ^https://github\.com/cilium/
   # Sin firma: Longhorn (solo firma alguna imagen de CSI), PostgreSQL y
-  # Redis, Fluent Bit, el Local Path Provisioner y las de la tienda.
+  # Redis, Fluent Bit, el Local Path Provisioner, el operador de NVIDIA y
+  # las de la tienda.
   # PostgreSQL y Redis van por su nombre: docker.io/library/* dejaría
   # pasar cualquier imagen oficial de Docker Hub.
   - image: docker.io/longhornio/*
@@ -82,6 +83,9 @@ rules:
   - image: docker.io/fluent/*
     skip: true
   - image: docker.io/rancher/*
+    skip: true
+  # El operador de NVIDIA, en node-1 (k8s/gpu-operator).
+  - image: nvcr.io/nvidia/*
     skip: true
   - image: registro.tienda.local/*
     skip: true

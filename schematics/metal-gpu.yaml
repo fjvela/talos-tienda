@@ -1,0 +1,15 @@
+# La imagen de node-1, la física con la GPU: la de metal.yaml más el
+# módulo de NVIDIA y las herramientas para que un contenedor vea la
+# tarjeta. Solo en esta máquina. Su identificador va en versiones.env,
+# SCHEMATIC_METAL_GPU:
+#
+#   curl -X POST --data-binary @schematics/metal-gpu.yaml \
+#     https://factory.talos.dev/schematics
+customization:
+  systemExtensions:
+    officialExtensions:
+      - siderolabs/iscsi-tools
+      - siderolabs/util-linux-tools
+      - siderolabs/intel-ucode
+      - siderolabs/nvidia-open-gpu-kernel-modules-production
+      - siderolabs/nvidia-container-toolkit-production

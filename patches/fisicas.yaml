@@ -1,8 +1,9 @@
-# Lo que comparten las máquinas físicas, cuando lleguen: dos puertos de red
-# y una segunda red, la de almacenamiento (192.168.20.0/24). generar.sh lo
-# añadirá solo a ellas: no todo worker tiene dos puertos. Sin direcciones:
-# la dirección y la ruta de cada máquina van en su propio parche, con el
-# mismo kind y el mismo name.
+# Lo que comparten las máquinas físicas, node-1 a node-3: dos puertos de
+# red, una segunda red, la de almacenamiento (192.168.20.0/24), el
+# watchdog de la placa y el disco repartido. generar.sh lo añade solo a
+# ellas: no todo worker tiene dos puertos. Sin direcciones: la dirección y
+# la ruta de cada máquina van en su propio parche, con el mismo kind y el
+# mismo name.
 #
 # El kubelet registra el Node con la dirección de la red de gestión, y no
 # con la de almacenamiento.
@@ -32,3 +33,44 @@ kind: VLANConfig
 name: bond0.20
 parent: bond0
 vlanID: 20
+---
+# El watchdog de la placa: Talos lo rearma mientras está vivo, y si se
+# cuelga, la máquina se reinicia sola a los cinco minutos.
+apiVersion: v1alpha1
+kind: WatchdogTimerConfig
+device: /dev/watchdog0
+timeout: 5m
+---
+# Lo de los Pods y las imágenes en particiones propias, fuera de
+# EPHEMERAL, con su tamaño máximo: un emptyDir que se llena llena
+# /var/lib/kubelet y nada más. Cifradas con la clave en el TPM de la
+# placa, como el resto de volúmenes. Solo hace efecto al instalar.
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: KUBELET
+provisioning:
+  diskSelector:
+    match: system_disk
+  minSize: 20GiB
+  maxSize: 20GiB
+encryption:
+  provider: luks2
+  keys:
+    - slot: 0
+      tpm: {}
+      lockToState: true
+---
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: CRI
+provisioning:
+  diskSelector:
+    match: system_disk
+  minSize: 40GiB
+  maxSize: 40GiB
+encryption:
+  provider: luks2
+  keys:
+    - slot: 0
+      tpm: {}
+      lockToState: true
