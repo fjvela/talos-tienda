@@ -1,0 +1,103 @@
+# Los control plane de la planta, que son las tres máquinas: la VIP, la
+# red de etcd y el cortafuegos con la red de la planta. La tienda corre en
+# ellos: no hay workers.
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+taints:
+  node-role.kubernetes.io/control-plane:
+    $patch: delete
+labels:
+  node.kubernetes.io/exclude-from-external-load-balancers:
+    $patch: delete
+---
+apiVersion: v1alpha1
+kind: Layer2VIPConfig
+name: 10.20.0.10
+link: gestion
+---
+version: v1alpha1
+cluster:
+  etcd:
+    advertisedSubnets:
+      - 10.20.0.0/24
+---
+# El cortafuegos de entrada: todo cerrado salvo lo que nombra una regla.
+# Sale de la tabla de puertos de "Las piezas de Talos". Se aplica con
+# --mode try, a una máquina cada vez.
+apiVersion: v1alpha1
+kind: NetworkDefaultActionConfig
+ingress: block
+---
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: apid
+portSelector:
+  ports:
+    - 50000
+  protocol: tcp
+ingress:
+  - subnet: 10.20.0.0/24
+  # la de los Pods: el CronJob de copias habla con apid desde ella
+  - subnet: 10.244.0.0/16
+---
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: kube-apiserver
+portSelector:
+  ports:
+    - 6443
+  protocol: tcp
+ingress:
+  - subnet: 0.0.0.0/0
+---
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: trustd
+portSelector:
+  ports:
+    - 50001
+  protocol: tcp
+ingress:
+  - subnet: 10.20.0.0/24
+---
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: etcd
+portSelector:
+  ports:
+    - 2379-2380
+  protocol: tcp
+ingress:
+  - subnet: 10.20.0.0/24
+---
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: kubelet
+portSelector:
+  ports:
+    - 10250
+  protocol: tcp
+ingress:
+  - subnet: 10.20.0.0/24
+---
+# El VXLAN de Cilium: sin ella, los Pods de un nodo no ven a los de otro.
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: cilium-vxlan
+portSelector:
+  ports:
+    - 8472
+  protocol: udp
+ingress:
+  - subnet: 10.20.0.0/24
+---
+# Las comprobaciones de salud entre los agentes de Cilium.
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: cilium-health
+portSelector:
+  ports:
+    - 4240
+  protocol: tcp
+ingress:
+  - subnet: 10.20.0.0/24

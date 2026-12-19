@@ -7,7 +7,8 @@ guion que genera el machine config de cada máquina. Nace en el capítulo *Parch
 
 Desde *Talos como código y flotas*, el repositorio es de varios clústeres. `base/` es lo que comparten todos, y cada
 uno tiene su carpeta en `clusters/`: `sala` es la tienda de todo el libro; `nube` y `proxmox`, sus copias de *Nube y
-máquinas virtuales*.
+máquinas virtuales*; `planta`, el clúster sin internet de *Sin internet*, con `copiar.sh`, el guion que llena su
+registro.
 
 | Fichero | Qué lleva |
 |---|---|
@@ -207,3 +208,26 @@ del Pod y el cortafuegos la descarta; hacia los otros dos nodos, Cilium la enmas
   schematic de siempre con el installer de su plataforma: `aws-installer` y `nocloud-installer`.
 - **`BOOTSTRAP.md` llega con los clústeres.** El Apéndice H lo pide desde *Control plane y etcd*, y ningún capítulo lo
   crea; aquí entra con *Talos como código y flotas*, uno por clúster.
+- **La planta no sale entera en el libro.** *Sin internet* da los documentos y la red (`10.20.0.0/24`, con la máquina
+  `10.20.0.11`), y no los nombres ni el resto de direcciones. Aquí son `planta-1` a `planta-3` (`.11` a `.13`), la VIP
+  `.10`, el router de la planta `.1` y su DNS `.2`; los discos y las direcciones físicas, de ejemplo, como en la sala.
+  Son tres control plane sin workers, así que la tienda corre en ellos: `clusters/planta/patches/controlplane.yaml`
+  les quita el taint.
+- **`copiar.sh` copia menos de lo que lista el capítulo.** *Sin internet* añade a la lista `talosctl image
+  talos-bundle` y se queda con sus extensiones. La installer de Image Factory ya las lleva dentro, y la planta no pide
+  ninguna otra imagen de esa lista. El guion copia `talosctl image k8s-bundle` sin `kube-proxy`, Flannel ni
+  `kube-network-policies`, que Cilium sustituye, las cuatro imágenes de `manifiestos/cilium.yaml` y la installer, que
+  no está en ninguna de las dos listas. Las de Cilium van por digest, con el índice entero, y las demás solo para
+  `linux/amd64`. Las imágenes de la tienda no van: son de cada sitio.
+- **Las firmas de la planta, con una clave de ejemplo.** El capítulo pide `publicKey` en cada regla para lo que se
+  firma con clave, y `skip: true` para lo que no. Kubernetes, Talos y Cilium firman sin clave, con un servicio de
+  fuera que la planta no alcanza, así que van con `skip: true`, como la installer copiada y lo que tampoco se firma
+  en la sala. Con clave solo van las imágenes de la tienda, `registro.tienda.local/*`: las reglas miran el nombre que
+  pide el Pod, antes del espejo. La clave de `clusters/planta/patches/comun.yaml` es de ejemplo: pon la tuya.
+- **La CA del registro de la planta, también de ejemplo.** El espejo apunta a `https://registro.planta.local`, como el
+  libro. Su certificado lo firma una CA de la planta, y las máquinas la necesitan en un `RegistryTLSConfig` con el
+  nombre del registro sin puerto, que el libro no imprime. La de `clusters/planta/patches/comun.yaml` es de ejemplo.
+- **`talosctl health` en la planta necesita `--control-plane-nodes`.** Sin servicio de descubrimiento, `health` no
+  sabe qué máquinas hay y falla al instante: `talosctl health --control-plane-nodes
+  10.20.0.11,10.20.0.12,10.20.0.13`.
+
