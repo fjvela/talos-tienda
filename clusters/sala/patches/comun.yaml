@@ -1,12 +1,4 @@
-# Lo que comparten todas las máquinas.
-# Los watches de inotify: sin ellos, lo que vigila ficheros falla con un
-# `no space left on device` que no tiene nada que ver con el disco.
-apiVersion: v1alpha1
-kind: SysctlConfig
-params:
-  fs.inotify.max_user_watches: "524288"
-  fs.inotify.max_user_instances: "8192"
----
+# Lo que comparten las máquinas de la sala y no vale en cualquier sitio.
 # EPHEMERAL no ocupa todo el disco del sistema: quedan unos gigas libres
 # para lo que venga. Solo hace efecto al instalar.
 apiVersion: v1alpha1
@@ -125,3 +117,15 @@ url: tcp://logs.tienda.local:5044/
 apiVersion: v1alpha1
 kind: KubeSpanConfig
 enabled: true
+---
+# Los túneles de KubeSpan: WireGuard por UDP, desde donde toque, porque
+# node-4 llega por internet. La interfaz de KubeSpan pasa siempre.
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: kubespan
+portSelector:
+  ports:
+    - 51820
+  protocol: udp
+ingress:
+  - subnet: 0.0.0.0/0

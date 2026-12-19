@@ -1,0 +1,12 @@
+# Lo que comparten todas las máquinas de todos los clústeres. Un cambio
+# aquí es un cambio en todas: va con el --dry-run de cada clúster. Solo
+# lo que vale en cualquier sitio: lo que pide un disco, una red o un
+# servicio de la sala está en clusters/sala/patches/comun.yaml.
+#
+# Los watches de inotify: sin ellos, lo que vigila ficheros falla con un
+# `no space left on device` que no tiene nada que ver con el disco.
+apiVersion: v1alpha1
+kind: SysctlConfig
+params:
+  fs.inotify.max_user_watches: "524288"
+  fs.inotify.max_user_instances: "8192"

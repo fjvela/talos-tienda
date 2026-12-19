@@ -1,0 +1,21 @@
+# Los control plane de la nube.
+# El nombre del balanceador, en el certificado del API server.
+apiVersion: v1alpha1
+kind: KubeAPIServerConfig
+certExtraSANs:
+  - tienda-nube-api.elb.eu-south-2.amazonaws.com
+---
+# La nube es externa: el kubelet registra cada nodo con el taint
+# uninitialized, y el cloud controller manager de AWS lo quita. Va como
+# manifiesto de arranque: se aplica en el bootstrap y en cada
+# upgrade-k8s. Necesita un rol de IAM en las instancias que le deje
+# describirlas.
+version: v1alpha1
+cluster:
+  externalCloudProvider:
+    enabled: true
+    manifests:
+      - "https://raw.githubusercontent.com/kubernetes/\
+        cloud-provider-aws/v1.37.0/\
+        examples/existing-cluster/base/\
+        aws-cloud-controller-manager-daemonset.yaml"

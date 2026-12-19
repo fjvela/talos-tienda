@@ -1,0 +1,8 @@
+# Lo que comparten las máquinas de la nube.
+# La hora, del servicio de hora de AWS: está en la red de cada instancia
+# y no depende de salir a internet.
+apiVersion: v1alpha1
+kind: TimeSyncConfig
+ntp:
+  servers:
+    - 169.254.169.123

@@ -1,57 +1,53 @@
 #!/bin/sh
+# generar.sh CLÚSTER: un machine config por máquina de
+# clusters/CLÚSTER/cluster.env, en cluster/CLÚSTER/, validado. Lo que
+# comparten todos los clústeres está en base/; lo de cada uno, en su
+# patches/.
 set -e
-. ./versiones.env
+C=${1:?"uso: ./generar.sh CLÚSTER (los de clusters/)"}
+D=clusters/$C
+. "$D/versiones.env"
+. "$D/cluster.env"
 umask 077
+mkdir -p "cluster/$C"
 SECRETS=$(mktemp)
 CILIUM=$(mktemp)
 trap 'rm -f "$SECRETS" "$CILIUM"' EXIT
-sops --decrypt secrets.sops.yaml > "$SECRETS"
+sops --decrypt "$D/secrets.sops.yaml" > "$SECRETS"
 yq -n '.apiVersion = "v1alpha1"
   | .kind = "KubeInlineManifestConfig"
   | .name = "cilium"
   | .manifest = load_str("manifiestos/cilium.yaml")' \
   > "$CILIUM"
-for n in cp-1 cp-2 cp-3; do
-  talosctl gen config tienda https://192.168.10.10:6443 \
+while read -r n rol ip imagen extra; do
+  case "$n" in ''|\#*) continue ;; esac
+  eval "img=\$$imagen"
+  # Los parches del rol solo van al fichero de ese rol: gen config
+  # aplica --config-patch a los dos.
+  r=--config-patch-worker
+  [ "$rol" != controlplane ] || r=--config-patch-control-plane
+  # De lo general a lo particular: base, el clúster, el rol, la máquina.
+  set -- --config-patch @base/comun.yaml
+  [ ! -f "$D/patches/comun.yaml" ] \
+    || set -- "$@" --config-patch "@$D/patches/comun.yaml"
+  set -- "$@" "$r" "@base/$rol.yaml"
+  [ ! -f "$D/patches/$rol.yaml" ] \
+    || set -- "$@" "$r" "@$D/patches/$rol.yaml"
+  for p in $extra; do
+    set -- "$@" "$r" "@$D/patches/$p.yaml"
+  done
+  [ ! -f "$D/patches/$n.yaml" ] \
+    || set -- "$@" "$r" "@$D/patches/$n.yaml"
+  [ "$rol" != controlplane ] || set -- "$@" "$r" "@$CILIUM"
+  talosctl gen config "$NOMBRE" "$ENDPOINT" \
     --with-secrets "$SECRETS" \
     --talos-version "$CONTRATO" \
     --kubernetes-version "$KUBERNETES" \
-    --install-image "factory.talos.dev/metal-installer/$SCHEMATIC_BASE:$TALOS" \
-    --config-patch @patches/comun.yaml \
-    --config-patch-control-plane @patches/controlplane.yaml \
-    --config-patch-control-plane @patches/$n.yaml \
-    --config-patch-control-plane @"$CILIUM" \
+    --install-image "$img:$TALOS" \
+    "$@" \
     --with-docs=false --with-examples=false \
-    --output-types controlplane -o cluster/$n.yaml --force
-  talosctl validate -c cluster/$n.yaml -m metal
-done
-# Las físicas: workers con Secure Boot, la imagen metal, y la de la GPU
-# en node-1.
-for n in node-1 node-2 node-3; do
-  s=$SCHEMATIC_METAL
-  [ "$n" = node-1 ] && s=$SCHEMATIC_METAL_GPU
-  talosctl gen config tienda https://192.168.10.10:6443 \
-    --with-secrets "$SECRETS" \
-    --talos-version "$CONTRATO" \
-    --kubernetes-version "$KUBERNETES" \
-    --install-image "factory.talos.dev/metal-installer-secureboot/$s:$TALOS" \
-    --config-patch @patches/comun.yaml \
-    --config-patch-worker @patches/worker.yaml \
-    --config-patch-worker @patches/fisicas.yaml \
-    --config-patch-worker @patches/$n.yaml \
-    --with-docs=false --with-examples=false \
-    --output-types worker -o cluster/$n.yaml --force
-  talosctl validate -c cluster/$n.yaml -m metal
-done
-# El worker de otro sitio, con la imagen de las VM.
-talosctl gen config tienda https://192.168.10.10:6443 \
-  --with-secrets "$SECRETS" \
-  --talos-version "$CONTRATO" \
-  --kubernetes-version "$KUBERNETES" \
-  --install-image "factory.talos.dev/metal-installer/$SCHEMATIC_BASE:$TALOS" \
-  --config-patch @patches/comun.yaml \
-  --config-patch-worker @patches/worker.yaml \
-  --config-patch-worker @patches/node-4.yaml \
-  --with-docs=false --with-examples=false \
-  --output-types worker -o cluster/node-4.yaml --force
-talosctl validate -c cluster/node-4.yaml -m metal
+    --output-types "$rol" -o "cluster/$C/$n.yaml" --force
+  talosctl validate -c "cluster/$C/$n.yaml" -m "$MODO"
+done <<FIN
+$MAQUINAS
+FIN
