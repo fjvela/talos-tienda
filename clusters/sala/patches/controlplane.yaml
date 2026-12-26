@@ -19,11 +19,10 @@ timeout: 5m
 ---
 # Por qué red hablan los etcd entre sí, desde el primer día aunque solo
 # haya una: el día que haya dos, nadie se acordará.
-version: v1alpha1
-cluster:
-  etcd:
-    advertisedSubnets:
-      - 192.168.10.0/24
+apiVersion: v1alpha1
+kind: EtcdMemberConfig
+advertisedSubnets:
+  - 192.168.10.0/24
 ---
 # etcd en el disco de datos, con su propia partición: espera al disco en
 # cada escritura y no nota los picos de la tienda. Solo hace efecto al

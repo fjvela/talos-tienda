@@ -192,10 +192,12 @@ del Pod y el cortafuegos la descarta; hacia los otros dos nodos, Cilium la enmas
   clúster, y `generar.sh` con el clúster como argumento. El guion necesita saber qué máquinas tiene cada clúster, con
   qué rol, por qué dirección se le habla y con qué imagen se instala: `cluster.env` lo dice, y `deriva.sh` lo lee para
   preguntar a cada máquina. Las imágenes van en `versiones.env` como `IMAGEN_BASE`, `IMAGEN_METAL` e
-  `IMAGEN_METAL_GPU`, sin la versión, y el comando de actualizar es `--image "$IMAGEN_BASE:$INSTALLER_VERSION"`.
+  `IMAGEN_METAL_GPU`, sin la versión, y las usa `generar.sh`. Al actualizar van los identificadores, con
+  `--schematic-id "$SCHEMATIC_BASE" --talos-version "$INSTALLER_VERSION"`; solo la planta, con su registro, nombra la
+  imagen entera con `--image`.
 - **El cortafuegos, la VIP y `advertisedSubnets` son de cada clúster.** El Apéndice B pone las reglas del cortafuegos
   en `base/`, y nombran la red de la sala (`192.168.10.0/24`). El capítulo dice que a `base/` solo pasa lo que vale en
-  cualquier sitio: van en `clusters/sala/patches/`, con `advertisedSubnets` de `etcd`.
+  cualquier sitio: van en `clusters/sala/patches/`, con el `EtcdMemberConfig` que lleva `advertisedSubnets`.
 - **El volumen `datos` y los logs fuera también son de la sala.** El Apéndice B los pone en `base/comun.yaml`. El
   volumen pide un disco de datos, que no todas las máquinas tienen: en una sin él, `u-datos` se queda en `failed` con
   `no disks matched selector for volume`. Los logs van a `logs.tienda.local`, un receptor de la red de la sala. Los

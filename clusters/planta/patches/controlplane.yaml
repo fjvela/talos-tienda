@@ -15,11 +15,10 @@ kind: Layer2VIPConfig
 name: 10.20.0.10
 link: gestion
 ---
-version: v1alpha1
-cluster:
-  etcd:
-    advertisedSubnets:
-      - 10.20.0.0/24
+apiVersion: v1alpha1
+kind: EtcdMemberConfig
+advertisedSubnets:
+  - 10.20.0.0/24
 ---
 # El cortafuegos de entrada: todo cerrado salvo lo que nombra una regla.
 # Sale de la tabla de puertos de "Las piezas de Talos". Se aplica con
