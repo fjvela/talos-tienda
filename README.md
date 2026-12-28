@@ -61,7 +61,7 @@ descubrimiento: cada uno lleva el suyo.
 `k8s/` guarda lo que se instala sobre el clúster y no es de Talos: `k8s/local-path/`, el aprovisionador de discos de
 *Almacenamiento para la tienda* (`kubectl apply -k k8s/local-path`), y `k8s/longhorn/values.yaml`, los valores de Helm
 de Longhorn, con los comandos para instalarlo en la cabecera. `k8s/gpu-operator/values.yaml` son los del operador de
-NVIDIA de *Bare metal*, para `node-1`, con el driver y las herramientas apagados porque ya van en su imagen.
+NVIDIA de *Bare metal*, para `node-1`, con el driver apagado porque ya va en su imagen.
 
 `k8s/etcd-snapshot.yaml` es el snapshot de `etcd` de cada noche de *Copias de seguridad y recuperación*: el PVC
 `copias-etcd` en Longhorn y el CronJob `etcd-snapshot` en `plataforma`, ya pasados por `talosctl inject serviceaccount
@@ -78,9 +78,6 @@ del Pod y el cortafuegos la descarta; hacia los otros dos nodos, Cilium la enmas
 - **Las direcciones físicas de `cp-2` y `cp-3` no salen en el libro.** *La red del nodo* imprime el alias de `cp-1`,
   con `52:54:00:a1:b2:c3`, y dice que los de las otras dos solo cambian en la dirección física y en la IP. Aquí son
   `52:54:00:a1:b2:c4` y `52:54:00:a1:b2:c5`: en tus máquinas, las que diga `talosctl get links`.
-- **Cilium es la 1.21.0-pre.5.** *CNI y kube-proxy* fija la 1.21.0, la primera serie que admite Kubernetes 1.37, y
-  esa versión aún no se ha publicado: `helm template` no la encuentra. `manifiestos/cilium.yaml` sale de la última
-  pre-release de la serie, y se regenera con la 1.21.0 en cuanto salga.
 - **`manifiestos/cilium.yaml` no lleva claves privadas.** El `helm template` del libro genera en tu máquina la CA de
   Cilium y el certificado del servidor de Hubble, con sus claves, y los escribe en el manifiesto, que aquí es público.
   Con `--set hubble.tls.auto.method=cronJob` los genera dentro del clúster un Job de `certgen`, y el fichero sale igual
@@ -141,17 +138,20 @@ del Pod y el cortafuegos la descarta; hacia los otros dos nodos, Cilium la enmas
   atender las dos a la vez: `socat -u TCP-LISTEN:5044,reuseaddr,fork STDOUT` sirve, y `nc -k -l 5044` solo muestra la
   primera.
 - **El watchdog es el de las VM y el de las placas.** `WatchdogTimerConfig` va en
-  `clusters/sala/patches/controlplane.yaml` porque las tres VM de control plane llevan un `i6300esb` (`virt-install
-  --watchdog i6300esb`), y en `fisicas.yaml` por el de las placas de las físicas. En una máquina sin dispositivo
-  (sin `/sys/class/watchdog/`), Talos acepta el documento y deja un error en `talosctl logs controller-runtime` cada
-  vez que reintenta abrir `/dev/watchdog0`; quítalo de su parche.
-- **Las tres físicas llevan Secure Boot y el TPM; las tres VM, no.** *Bare metal* instala `node-1` a `node-3` con la
-  imagen `metal-installer-secureboot` y cifra sus volúmenes `KUBELET` y `CRI` con la clave del TPM, y así está en
-  `clusters/sala/versiones.env` y en `clusters/sala/patches/fisicas.yaml`. *Seguridad de la máquina* hace lo mismo con las tres VM (STATE y EPHEMERAL
-  cifrados, la imagen de Secure Boot) y este repositorio no lo lleva: sus laboratorios corren en máquinas sin
-  Secure Boot ni TPM. En tus VM, si el hipervisor los da, añade el documento de STATE y el bloque `encryption` de
-  EPHEMERAL a `clusters/sala/patches/comun.yaml`, y cambia `metal-installer` por `metal-installer-secureboot` en
-  `IMAGEN_BASE`.
+  `clusters/sala/patches/controlplane.yaml` porque las tres VM de control plane llevan un `i6300esb`, añadido con
+  `virt-xml cp-1 --add-device --watchdog i6300esb` en cada una, y en `fisicas.yaml` por el de las placas de las
+  físicas. En una máquina sin dispositivo (sin `/sys/class/watchdog/`), Talos acepta el documento y deja un error en
+  `talosctl logs controller-runtime` cada vez que reintenta abrir `/dev/watchdog0`; quítalo de su parche.
+- **Las tres físicas llevan Secure Boot y el TPM; las tres VM, en este repositorio, no.** *Bare metal* instala
+  `node-1` a `node-3` con la imagen `metal-installer-secureboot` y cifra sus volúmenes `KUBELET` y `CRI` con la clave
+  del TPM, y así está en `clusters/sala/versiones.env` y en `clusters/sala/patches/fisicas.yaml`. *Seguridad de la
+  máquina* hace lo mismo con las tres VM (la imagen de Secure Boot, y STATE, EPHEMERAL, `datos` y `ETCD` cifrados) y
+  este repositorio no lo lleva: sus laboratorios corren en máquinas sin Secure Boot ni TPM. En tus VM, si el
+  hipervisor los da, son tres cambios. Cambia `metal-installer` por `metal-installer-secureboot` en `IMAGEN_BASE`, que
+  también es la imagen de `node-4`. Añade el documento de STATE a `clusters/sala/patches/comun.yaml` y el bloque
+  `encryption` a EPHEMERAL y a `datos`, en ese fichero, y a `ETCD`, en `controlplane.yaml`. Y reinstala cada VM desde
+  la ISO de Secure Boot, con el firmware en modo de configuración: con `libvirt` son las tres órdenes de `virt-xml` y
+  `virsh` que imprime ese capítulo.
 - **Los tamaños de `KUBELET` y `CRI` no salen en el libro.** *Discos y volúmenes* dice que las físicas los traen en
   `patches/fisicas.yaml` «con la misma forma que el de `ETCD` y su propio `maxSize`», sin cifras. Aquí son 20 y 40 GiB,
   en el disco del sistema, que en las físicas es un NVMe de 1 TB: el de datos es para el volumen `datos` de Longhorn.
@@ -202,11 +202,12 @@ del Pod y el cortafuegos la descarta; hacia los otros dos nodos, Cilium la enmas
   `no disks matched selector for volume`. Los logs van a `logs.tienda.local`, un receptor de la red de la sala. En
   `base/comun.yaml` quedan los parámetros del kernel.
 - **`nube` y `proxmox` llevan lo que el libro les da y nada más.** `nube`: el endpoint y el certificado con el nombre
-  del balanceador, el CCM de AWS y la hora de AWS (`169.254.169.123`); `proxmox`: la VIP de su red y la hora de la sala.
+  del balanceador, y `externalCloudProvider` (el chart del CCM de Azure se instala aparte); `proxmox`: la VIP de su
+  red y la hora de la sala.
   Sin cortafuegos, sin lista de firmas y sin KubeSpan, que el libro no les pone, y sin el volumen `datos` ni los logs
   fuera, que son de la sala. Las direcciones de sus máquinas, el
   nombre del balanceador y la red de Proxmox (`192.168.30.0/24`) no salen en el libro: son de ejemplo. La imagen es el
-  schematic de siempre con el installer de su plataforma: `aws-installer` y `nocloud-installer`.
+  schematic de siempre con el installer de su plataforma: `azure-installer` y `nocloud-installer`.
 - **`BOOTSTRAP.md` llega con los clústeres.** El Apéndice H lo pide desde *Control plane y etcd*, y ningún capítulo lo
   crea; aquí entra con *Talos como código y flotas*, uno por clúster.
 - **La planta no sale entera en el libro.** *Sin internet* da los documentos y la red (`10.20.0.0/24`, con la máquina

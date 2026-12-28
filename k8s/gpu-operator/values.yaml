@@ -1,7 +1,9 @@
-# Los valores de Helm del operador de NVIDIA, para node-1. El driver y las
-# herramientas del contenedor ya van en la imagen de la máquina, como
-# extensiones (schematics/metal-gpu.yaml): el operador no los instala, y
-# busca el driver donde la extensión lo deja.
+# Los valores de Helm del operador de NVIDIA, para node-1, los que da la
+# documentación de Talos. El driver ya va en la imagen de la máquina, como
+# extensión (schematics/metal-gpu.yaml): el operador no lo instala, y lo
+# busca donde la extensión lo deja. El toolkit lo instala el operador en
+# /var/lib/nvidia y lo registra en containerd por NRI, y los Pods reciben
+# la GPU por CDI. Pide el operador 26.3.1 o posterior.
 #
 #   helm repo add nvidia https://helm.ngc.nvidia.com/nvidia
 #   helm repo update
@@ -13,6 +15,10 @@
 driver:
   enabled: false
 toolkit:
-  enabled: false
+  enabled: true
+  installDir: /var/lib/nvidia
+cdi:
+  enabled: true
+  nriPluginEnabled: true
 hostPaths:
   driverInstallDir: /usr/local
