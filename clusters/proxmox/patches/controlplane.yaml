@@ -1,3 +1,15 @@
+# Los control plane de Proxmox, que son las tres máquinas. La tienda corre
+# en ellos: no hay workers. Por eso se van el taint y la etiqueta que los
+# saca de los balanceadores, como en clusters/planta.
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+taints:
+  node-role.kubernetes.io/control-plane:
+    $patch: delete
+labels:
+  node.kubernetes.io/exclude-from-external-load-balancers:
+    $patch: delete
+---
 # La VIP de los control plane de Proxmox: hay capa 2, como en la sala. La
 # interfaz se nombra por lo que es, la tarjeta virtio de la máquina
 # virtual, y no por el nombre que le dé la plataforma.

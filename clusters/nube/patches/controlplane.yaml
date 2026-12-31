@@ -1,4 +1,14 @@
-# Los control plane de la nube.
+# Los control plane de la nube, que son las tres máquinas. La tienda corre
+# en ellos: no hay workers, y por eso se va el taint. La etiqueta
+# exclude-from-external-load-balancers se queda: el proveedor de Azure deja
+# fuera a los control plane aunque no la lleven, y con ella el Service lo
+# dice en sus eventos.
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+taints:
+  node-role.kubernetes.io/control-plane:
+    $patch: delete
+---
 # El nombre del balanceador, en el certificado del API server.
 apiVersion: v1alpha1
 kind: KubeAPIServerConfig
@@ -8,8 +18,8 @@ certExtraSANs:
 # La nube es externa: el kubelet registra cada nodo con el taint
 # uninitialized, y en Azure lo quita el cloud-node-manager. Llega con el
 # chart cloud-provider-azure, que se instala con Helm después del
-# bootstrap y no está en este repositorio. Sin él, ningún nodo acepta
-# carga.
+# bootstrap, con k8s/cloud-provider-azure/values.yaml. Sin él, ningún nodo
+# acepta la tienda.
 version: v1alpha1
 cluster:
   externalCloudProvider:

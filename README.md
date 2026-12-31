@@ -61,7 +61,8 @@ descubrimiento: cada uno lleva el suyo.
 `k8s/` guarda lo que se instala sobre el clúster y no es de Talos: `k8s/local-path/`, el aprovisionador de discos de
 *Almacenamiento para la tienda* (`kubectl apply -k k8s/local-path`), y `k8s/longhorn/values.yaml`, los valores de Helm
 de Longhorn, con los comandos para instalarlo en la cabecera. `k8s/gpu-operator/values.yaml` son los del operador de
-NVIDIA de *Bare metal*, para `node-1`, con el driver apagado porque ya va en su imagen.
+NVIDIA de *Bare metal*, para `node-1`, con el driver apagado porque ya va en su imagen. Y
+`k8s/cloud-provider-azure/values.yaml`, los del chart de Azure, para la copia de la nube.
 
 `k8s/etcd-snapshot.yaml` es el snapshot de `etcd` de cada noche de *Copias de seguridad y recuperación*: el PVC
 `copias-etcd` en Longhorn y el CronJob `etcd-snapshot` en `plataforma`, ya pasados por `talosctl inject serviceaccount
@@ -204,8 +205,9 @@ del Pod y el cortafuegos la descarta; hacia los otros dos nodos, Cilium la enmas
   `no disks matched selector for volume`. Los logs van a `logs.tienda.local`, un receptor de la red de la sala. En
   `base/comun.yaml` quedan los parámetros del kernel.
 - **`nube` y `proxmox` llevan lo que el libro les da y nada más.** `nube`: el endpoint y el certificado con el nombre
-  del balanceador, y `externalCloudProvider` (el chart del CCM de Azure se instala aparte); `proxmox`: la VIP de su
-  red y la hora de la sala.
+  del balanceador, los control plane sin su taint, la hora del reloj del anfitrión y `externalCloudProvider` (el chart
+  de Azure se instala aparte, con `k8s/cloud-provider-azure/values.yaml`); `proxmox`: los control plane sin su taint, la VIP de su red y la hora de la
+  sala.
   Sin cortafuegos, sin lista de firmas y sin KubeSpan, que el libro no les pone, y sin el volumen `datos` ni los logs
   fuera, que son de la sala. Las direcciones de sus máquinas, el
   nombre del balanceador y la red de Proxmox (`192.168.30.0/24`) no salen en el libro: son de ejemplo. El installer es

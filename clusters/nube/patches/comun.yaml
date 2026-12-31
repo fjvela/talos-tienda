@@ -1,0 +1,7 @@
+# Lo que comparten las máquinas de la nube: la hora, del reloj del
+# anfitrión de Azure, que no depende de salir a internet.
+apiVersion: v1alpha1
+kind: TimeSyncConfig
+ptp:
+  devices:
+    - /dev/ptp_hyperv

@@ -1,0 +1,25 @@
+# Los valores de Helm del chart cloud-provider-azure, para la copia de la
+# nube. Se instala después del bootstrap:
+#
+#   kubectl -n kube-system create secret generic azure-cloud-provider \
+#     --from-file=cloud-config=azure.json
+#   helm install cloud-provider-azure cloud-provider-azure \
+#     --repo "https://raw.githubusercontent.com/\
+#   kubernetes-sigs/cloud-provider-azure/master/helm/repo" \
+#     --namespace kube-system \
+#     --set infra.clusterName=tienda-nube \
+#     -f k8s/cloud-provider-azure/values.yaml
+#
+# azure.json lleva los identificadores de la suscripción, y no va en este
+# repositorio. Sin él, o sin permisos en Azure, el
+# cloud-controller-manager se reinicia en bucle. El taint uninitialized lo
+# quita el cloud-node-manager, que no necesita ninguno de los dos.
+cloudControllerManager:
+  # Los tres, juntos: azure.json sale de un Secret. Por defecto lo busca en
+  # /etc/kubernetes/azure.json, que en Talos no existe.
+  cloudConfig: ""
+  cloudConfigSecretName: azure-cloud-provider
+  enableDynamicReloading: "true"
+  # Talos ya reparte las subredes de Pods, y Cilium va en túnel.
+  allocateNodeCidrs: "false"
+  configureCloudRoutes: "false"
