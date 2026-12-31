@@ -173,7 +173,9 @@ del Pod y el cortafuegos la descarta; hacia los otros dos nodos, Cilium la enmas
 - **El parche de `node-4` no sale en el libro.** *Multisitio y KubeSpan* dice que `node-4` es una máquina virtual de
   una nube con `worker.yaml`, y que necesita el 50000 abierto hacia el portátil. `patches/node-4.yaml` lleva su nombre,
   el único disco de la nube (`/dev/vda`), la regla `apid-portatil` y ninguna dirección: la que le dé su red por DHCP.
-  Su imagen es la de las VM, `SCHEMATIC_BASE`, como dice el Apéndice B.
+  Su imagen es la de las VM, `SCHEMATIC_BASE`, como dice el Apéndice B: lleva el agente de QEMU, y sin su canal el
+  arranque no termina y la máquina se reinicia cada setenta minutos. Si quien da la máquina no lo pone, la imagen es
+  la de `schematics/nube.yaml` con el installer `metal-installer`.
 - **La regla del 51820 se abre a todo internet.** El capítulo dice «desde donde toque»: `node-4` llega desde una
   dirección pública que no se conoce de antemano. La regla `kubespan` va con `KubeSpanConfig`, en
   `clusters/sala/patches/comun.yaml`.
@@ -206,8 +208,9 @@ del Pod y el cortafuegos la descarta; hacia los otros dos nodos, Cilium la enmas
   red y la hora de la sala.
   Sin cortafuegos, sin lista de firmas y sin KubeSpan, que el libro no les pone, y sin el volumen `datos` ni los logs
   fuera, que son de la sala. Las direcciones de sus máquinas, el
-  nombre del balanceador y la red de Proxmox (`192.168.30.0/24`) no salen en el libro: son de ejemplo. La imagen es el
-  schematic de siempre con el installer de su plataforma: `azure-installer` y `nocloud-installer`.
+  nombre del balanceador y la red de Proxmox (`192.168.30.0/24`) no salen en el libro: son de ejemplo. El installer es
+  el de su plataforma, `azure-installer` y `nocloud-installer`. El schematic de `proxmox` es el de las VM; el de
+  `nube`, `schematics/nube.yaml`, es el mismo sin el agente de QEMU, que en Azure no tiene canal.
 - **`BOOTSTRAP.md` llega con los clústeres.** El Apéndice H lo pide desde *Control plane y etcd*, y ningún capítulo lo
   crea; aquí entra con *Talos como código y flotas*, uno por clúster.
 - **La planta no sale entera en el libro.** *Sin internet* da los documentos y la red (`10.20.0.0/24`, con la máquina

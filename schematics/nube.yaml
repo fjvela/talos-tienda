@@ -1,0 +1,13 @@
+# La imagen de la copia en Azure: las dos extensiones de Longhorn, sin el
+# agente de QEMU. El hipervisor de Azure no es QEMU y no tiene el canal que
+# ese agente espera; con él, el arranque no termina y Talos reinicia la
+# máquina cada setenta minutos. Su identificador va en
+# clusters/nube/versiones.env, SCHEMATIC_NUBE:
+#
+#   curl -X POST --data-binary @schematics/nube.yaml \
+#     https://factory.talos.dev/schematics
+customization:
+  systemExtensions:
+    officialExtensions:
+      - siderolabs/iscsi-tools
+      - siderolabs/util-linux-tools
